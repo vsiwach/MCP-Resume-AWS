@@ -230,7 +230,7 @@ def main():
         print("\n   The agent will start but won't be able to answer questions until")
         print("   you add resume files and restart.")
 
-    # Create NANDA agent
+    # Create NANDA agent with full metadata
     print("\n🔧 Creating NANDA adapter...")
     nanda = NANDA(
         agent_id=AGENT_ID,
@@ -238,7 +238,13 @@ def main():
         port=PORT,
         registry_url=REGISTRY_URL,
         public_url=PUBLIC_URL,
-        enable_telemetry=False
+        enable_telemetry=False,
+        # Additional metadata for web interface
+        name=f"NANDA Agent {AGENT_ID}",
+        description="Personal resume agent specialized in answering questions about professional background, skills, and experience",
+        specialization="resume specialist",
+        expertise=["resume queries", "skill matching", "career information"],
+        status="running"
     )
 
     print(f"""
