@@ -202,7 +202,7 @@ INSTANCE_ID=$(aws ec2 run-instances \
     --image-id "$AMI_ID" \
     --instance-type "$INSTANCE_TYPE" \
     --key-name "$KEY_NAME" \
-    --security-groups "$SECURITY_GROUP" \
+    --security-group-ids "$SECURITY_GROUP" \
     --user-data "$USER_DATA" \
     --region "$REGION" \
     --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=nest-resume-$AGENT_ID},{Key=Type,Value=NEST-Resume-Agent},{Key=Port,Value=$PORT}]" \
@@ -232,7 +232,7 @@ echo "✅ Instance running at: $PUBLIC_IP"
 # Open port in security group
 echo "[5/6] Configuring security group..."
 aws ec2 authorize-security-group-ingress \
-    --group-name "$SECURITY_GROUP" \
+    --group-id "$SECURITY_GROUP" \
     --protocol tcp \
     --port "$PORT" \
     --cidr 0.0.0.0/0 \
