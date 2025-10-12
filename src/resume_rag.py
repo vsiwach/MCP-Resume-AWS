@@ -10,7 +10,6 @@ from typing import List, Dict, Any, Optional
 from datetime import datetime
 import chromadb
 from chromadb.config import Settings
-from sentence_transformers import SentenceTransformer
 import PyPDF2
 import docx
 
@@ -20,7 +19,7 @@ logger = logging.getLogger(__name__)
 class ResumeRAGSystem:
     """Simple RAG system for resume knowledge"""
 
-    def __init__(self, data_directory: str = "./data", persist_directory: str = "./data/resume_vectordb"):
+    def __init__(self, data_directory: str = "./data", persist_directory: str = "./data/resume_vectordb", embedding_model: str = "all-MiniLM-L6-v2"):
         """Initialize Resume RAG system"""
         # Convert to absolute paths
         if not os.path.isabs(data_directory):
@@ -38,22 +37,30 @@ class ResumeRAGSystem:
         os.makedirs(data_directory, exist_ok=True)
         os.makedirs(persist_directory, exist_ok=True)
 
-        # Initialize ChromaDB
-        self.client = chromadb.PersistentClient(path=persist_directory)
+        # Initialize ChromaDB with proper settings (fixes mutex issues)
+        self.client = chromadb.PersistentClient(
+            path=persist_directory,
+            settings=Settings(
+                anonymized_telemetry=False
+            )
+        )
 
-        # Initialize embedding model
-        self.embedding_model = SentenceTransformer('all-MiniLM-L6-v2')
+        # Use ChromaDB's built-in embedding function (more efficient, no separate model instance)
+        self.embedding_function = chromadb.utils.embedding_functions.SentenceTransformerEmbeddingFunction(
+            model_name=embedding_model
+        )
 
-        # Create or get collection
+        # Create or get collection with embedding function
         self.collection = self.client.get_or_create_collection(
             name="resume_knowledge",
+            embedding_function=self.embedding_function,
             metadata={
                 "description": "Personal resume and professional information",
                 "created_at": datetime.now().isoformat()
             }
         )
 
-        logger.info("Initialized Resume RAG system")
+        logger.info(f"Initialized Resume RAG system with {embedding_model}")
 
     def load_resume_files(self) -> bool:
         """Load all resume files from data directory"""
