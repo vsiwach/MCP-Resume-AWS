@@ -203,6 +203,7 @@ INSTANCE_ID=$(aws ec2 run-instances \
     --instance-type "$INSTANCE_TYPE" \
     --key-name "$KEY_NAME" \
     --security-group-ids "$SECURITY_GROUP" \
+    --block-device-mappings '[{"DeviceName":"/dev/sda1","Ebs":{"VolumeSize":16,"VolumeType":"gp3"}}]' \
     --user-data "$USER_DATA" \
     --region "$REGION" \
     --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=nest-resume-$AGENT_ID},{Key=Type,Value=NEST-Resume-Agent},{Key=Port,Value=$PORT}]" \
