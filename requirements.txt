@@ -1,7 +1,5 @@
 # Core RAG dependencies - optimized for CPU-only, no CUDA
-# Install CPU-only torch first to prevent CUDA downloads
---extra-index-url https://download.pytorch.org/whl/cpu
-torch==2.3.0+cpu
+# Note: torch CPU-only is installed separately in deployment script
 chromadb==1.0.15
 sentence-transformers==5.0.0
 PyPDF2>=3.0.1
