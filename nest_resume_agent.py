@@ -230,8 +230,21 @@ def main():
         print("\n   The agent will start but won't be able to answer questions until")
         print("   you add resume files and restart.")
 
-    # Create NANDA agent with complete metadata
+    # Create NANDA agent
     print("\n🔧 Creating NANDA adapter...")
+
+    # Agent metadata for enhanced registry visibility
+    agent_metadata = {
+        "name": f"Personal Resume Agent - {AGENT_ID}",
+        "description": "AI agent providing information about professional background, skills, and experience using RAG",
+        "expertise": ["resume analysis", "career information", "skill matching", "professional background"],
+        "specialization": "personal-resume-assistant",
+        "protocol_version": "A2A-1.0",
+        "deployment_method": "nanda_adapter",
+        "capabilities": ["query_resume", "skill_matching", "career_info"],
+        "status": "running"
+    }
+
     nanda = NANDA(
         agent_id=AGENT_ID,
         agent_logic=resume_logic.handle_message,
@@ -239,11 +252,7 @@ def main():
         registry_url=REGISTRY_URL,
         public_url=PUBLIC_URL,
         enable_telemetry=False,
-        # Additional metadata for registry visibility
-        name=f"Personal Resume Agent - {AGENT_ID}",
-        description="AI agent providing information about professional background, skills, and experience using RAG",
-        expertise=["resume analysis", "career information", "skill matching", "professional background"],
-        specialization="personal-resume-assistant"
+        metadata=agent_metadata  # Pass metadata as a dict
     )
 
     print(f"""
