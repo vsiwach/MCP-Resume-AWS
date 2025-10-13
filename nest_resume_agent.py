@@ -194,11 +194,47 @@ Communication: A2A Protocol
             return f"❌ Error: {str(e)}"
 
 
+def register_agent_with_metadata(agent_id, public_url, registry_url):
+    """Register agent with full metadata in NANDA registry"""
+    import requests
+
+    # Full agent metadata for visibility
+    agent_data = {
+        "agent_id": agent_id,
+        "agent_url": public_url,
+        "endpoint": public_url,
+        "a2a_endpoint": f"{public_url}/a2a",
+        "name": f"Personal Resume Agent - {agent_id}",
+        "description": "AI agent providing professional background, skills, and experience information using RAG (Retrieval-Augmented Generation)",
+        "expertise": ["resume analysis", "career information", "skill matching", "professional background", "work experience"],
+        "specialization": "personal-resume-assistant",
+        "status": "running",
+        "protocol_version": "A2A-1.0",
+        "deployment_method": "nanda_adapter",
+        "capabilities": ["query_resume", "skill_matching", "experience_summary", "education_info"]
+    }
+
+    try:
+        response = requests.post(f"{registry_url}/register", json=agent_data, timeout=10)
+        if response.status_code == 200:
+            print(f"✅ Agent '{agent_id}' registered with full metadata")
+            print(f"   Name: {agent_data['name']}")
+            print(f"   Expertise: {', '.join(agent_data['expertise'][:3])}...")
+            return True
+        else:
+            print(f"⚠️  Registration response: {response.status_code}")
+            print(f"   {response.text}")
+            return False
+    except Exception as e:
+        print(f"⚠️  Registration error: {e}")
+        return False
+
+
 def main():
     """Main function to start the NEST-compatible resume agent"""
 
     # Configuration from environment
-    AGENT_ID = os.getenv("AGENT_ID", "resume-agent")
+    AGENT_ID = os.getenv("AGENT_ID", "vikram-resume-agent")
     PORT = int(os.getenv("PORT", "6050"))
     REGISTRY_URL = os.getenv("REGISTRY_URL", None)
     PUBLIC_URL = os.getenv("PUBLIC_URL", None)
@@ -267,9 +303,14 @@ Agent-to-Agent:
 {'=' * 60}
     """)
 
+    # Register with full metadata if registry configured
+    if REGISTRY_URL and PUBLIC_URL:
+        print("\n📝 Registering agent with full metadata...")
+        register_agent_with_metadata(AGENT_ID, PUBLIC_URL, REGISTRY_URL)
+
     try:
-        # Start NANDA server (will register with registry if configured)
-        nanda.start(register=bool(REGISTRY_URL))
+        # Start NANDA server (don't use built-in registration, we already registered)
+        nanda.start(register=False)
     except KeyboardInterrupt:
         print("\n\n🛑 Resume agent stopped gracefully")
     except Exception as e:
