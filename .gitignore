@@ -1,4 +1,7 @@
 # Personal/Private Data - DO NOT COMMIT
+data/**/*.pdf
+data/**/*.docx
+data/**/*.txt
 data/*.pdf
 data/*.docx
 data/*.txt
